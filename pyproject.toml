@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=75.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "watchdeck"
+version = "0.1.0"
+description = "Web monitoring pipeline — track page changes, capture visual diffs, and guard against monitoring pitfalls."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+authors = [{ name = "QuartzUnit" }]
+keywords = ["web-monitoring", "change-detection", "screenshot", "diff", "agent-safety"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+dependencies = [
+    "diffgrab>=0.1.0",
+    "markgrab>=0.1.0",
+    "snapgrab>=0.1.0",
+    "agent-action-policy>=0.1.0",
+    "agent-loop-guard>=0.1.0",
+    "llm-degen-guard>=0.1.0",
+    "click>=8.0",
+    "rich>=13.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "pytest-asyncio>=0.24", "ruff>=0.9"]
+
+[project.scripts]
+watchdeck = "watchdeck.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/QuartzUnit/watchdeck"
+Repository = "https://github.com/QuartzUnit/watchdeck"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
