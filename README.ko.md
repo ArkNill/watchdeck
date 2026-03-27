@@ -8,12 +8,13 @@
 
 **웹 모니터링 파이프라인** — 페이지 변경 추적, 시각적 diff 캡처, 모니터링 안전 가드. [QuartzUnit](https://github.com/QuartzUnit) 라이브러리로 구축.
 
-```
-diffgrab          markgrab          snapgrab         guard 3종
-(감지)      →     (추출)      →    (스크린샷)       (안전)
-페이지 변경       콘텐츠 검증      시각적 diff       URL 정책
-                                                     루프 감지
-                                                     콘텐츠 품질
+```mermaid
+flowchart LR
+    A["🔗 diffgrab\n변경 감지"] --> B["📄 markgrab\n콘텐츠 추출"]
+    A --> C["📸 snapgrab\n시각적 캡처"]
+    B --> D["🛡️ llm-degen-guard\n출력 품질"]
+    B --> E["🔄 agent-loop-guard\n루프 감지"]
+    B --> F["📋 agent-action-policy\n액션 안전"]
 ```
 
 ## 빠른 시작
@@ -139,6 +140,19 @@ URL이 N회 연속 변경되지 않으면 빈도 감소를 제안:
 
 ```
 ⚠ Content appears degenerate (score=0.78) — possible CAPTCHA or anti-bot page
+```
+
+## 동작 원리
+
+```mermaid
+flowchart TD
+    A["watchdeck add URL"] --> B["초기 스냅샷\n(diffgrab + markgrab + snapgrab)"]
+    B --> C["watchdeck check"]
+    C --> D{"콘텐츠\n변경?"}
+    D -->|"예"| E["diff 계산\n+ 스크린샷\n+ 가드 검사"]
+    D -->|"아니오"| F["정체 임계값 확인"]
+    E --> G["📊 리포트"]
+    F --> G
 ```
 
 ## 사용된 QuartzUnit 라이브러리

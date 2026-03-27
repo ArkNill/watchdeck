@@ -8,12 +8,13 @@
 
 **Web monitoring pipeline** — track page changes, capture visual diffs, and guard against monitoring pitfalls. Built from [QuartzUnit](https://github.com/QuartzUnit) libraries.
 
-```
-diffgrab          markgrab          snapgrab         guard trio
-(detect)    →     (extract)    →    (screenshot)     (safety)
-page changes      content check     visual diff      URL policy
-                                                     loop detection
-                                                     content quality
+```mermaid
+flowchart LR
+    A["🔗 diffgrab\nchange detection"] --> B["📄 markgrab\ncontent extraction"]
+    A --> C["📸 snapgrab\nvisual capture"]
+    B --> D["🛡️ llm-degen-guard\noutput quality"]
+    B --> E["🔄 agent-loop-guard\nloop detection"]
+    B --> F["📋 agent-action-policy\naction safety"]
 ```
 
 ## Quick Start
@@ -198,20 +199,15 @@ deck = WatchDeck(db_dir="/path/to/data")
 
 ## How It Works
 
-```
-watchdeck add https://example.com
-    → agent-action-policy checks URL against safety rules
-    → diffgrab registers URL for tracking
-
-watchdeck check
-    → diffgrab takes new snapshot + compares with previous
-    → if changed:
-        → markgrab extracts content
-        → llm-degen-guard checks for garbage/CAPTCHA
-        → snapgrab captures screenshot (optional)
-    → if unchanged:
-        → agent-loop-guard tracks consecutive no-change count
-        → warns if stale (N consecutive checks without change)
+```mermaid
+flowchart TD
+    A["watchdeck add URL"] --> B["Initial snapshot\n(diffgrab + markgrab + snapgrab)"]
+    B --> C["watchdeck check"]
+    C --> D{"Content\nchanged?"}
+    D -->|"yes"| E["Compute diff\n+ screenshot\n+ guard checks"]
+    D -->|"no"| F["Check stale threshold"]
+    E --> G["📊 Report"]
+    F --> G
 ```
 
 ## QuartzUnit Libraries Used
