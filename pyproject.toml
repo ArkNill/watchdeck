@@ -38,6 +38,9 @@ watchdeck = "watchdeck.__main__:main"
 [project.urls]
 Homepage = "https://github.com/QuartzUnit/watchdeck"
 Repository = "https://github.com/QuartzUnit/watchdeck"
+Issues = "https://github.com/QuartzUnit/watchdeck/issues"
+Documentation = "https://github.com/QuartzUnit/watchdeck#readme"
+Changelog = "https://github.com/QuartzUnit/watchdeck/releases"
 
 [tool.ruff]
 target-version = "py311"
