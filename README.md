@@ -4,7 +4,7 @@
 [![Tests](https://img.shields.io/badge/tests-28%20passed-brightgreen)]()
 [![License](https://img.shields.io/badge/license-MIT-green)]()
 
-> [한국어 문서](README.ko.md)
+> [한국어 문서](README.ko.md) · [llms.txt](llms.txt)
 
 **Web monitoring pipeline** — track page changes, capture visual diffs, and guard against monitoring pitfalls. Built from [QuartzUnit](https://github.com/QuartzUnit) libraries.
 

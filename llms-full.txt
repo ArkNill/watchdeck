@@ -1,0 +1,160 @@
+# watchdeck
+> Web monitoring pipeline — track page changes, capture visual diffs, guard against monitoring pitfalls
+
+Python >=3.11 | deps: diffgrab>=0.1.0, markgrab>=0.1.0, snapgrab>=0.1.0, agent-action-policy>=0.1.0, agent-loop-guard>=0.1.0, llm-degen-guard>=0.1.0, click>=8.0, rich>=13.0
+
+## `WatchDeck`
+```python
+class WatchDeck:
+    def __init__(self, db_dir: str | Path | None = None,
+                 stale_threshold: int = 5,
+                 enable_screenshots: bool = False) -> None
+```
+| param | type | default | description |
+|-------|------|---------|-------------|
+| db_dir | str \| Path \| None | None | database directory (default `~/.watchdeck/`) |
+| stale_threshold | int | 5 | consecutive no-change checks before stale warning |
+| enable_screenshots | bool | False | capture screenshots on change via snapgrab |
+
+### `add()`
+```python
+async def add(self, url: str, interval_hours: int = 24) -> tuple[bool, str]
+```
+Add a URL to monitor. Returns (success, message). Blocks private IPs and file:// URLs.
+
+### `remove()`
+```python
+async def remove(self, url: str) -> None
+```
+Stop monitoring a URL and reset guard state.
+
+### `check()`
+```python
+async def check(self, urls: list[str] | None = None) -> MonitorReport
+```
+Check monitored URLs for changes. Pass specific URLs or None for all.
+
+### `history()`
+```python
+async def history(self, url: str, count: int = 20) -> list[dict]
+```
+Retrieve snapshot history. Each dict has: `id`, `timestamp`, `content_hash`, `word_count`.
+
+### `diff()`
+```python
+async def diff(self, url: str, before_id: int | None = None,
+               after_id: int | None = None) -> dict
+```
+Get diff between two snapshots. Returns: `url`, `changed`, `added_lines`, `removed_lines`, `changed_sections`, `summary`, `unified_diff`.
+
+### `close()`
+```python
+async def close(self) -> None
+```
+Close database connection.
+
+## `CheckResult`
+```python
+@dataclass
+class CheckResult:
+    url: str
+    changed: bool = False
+    added_lines: int = 0
+    removed_lines: int = 0
+    summary: str = ""
+    screenshot_path: str | None = None
+    content_warning: str | None = None
+    stale_warning: str | None = None
+    error: str | None = None
+```
+
+## `MonitorReport`
+```python
+@dataclass
+class MonitorReport:
+    total_checked: int = 0
+    changes_detected: int = 0
+    stale_urls: int = 0
+    content_warnings: int = 0
+    errors: int = 0
+    results: list[CheckResult] = field(default_factory=list)
+    duration_ms: float = 0.0
+```
+
+## `MonitorGuards`
+```python
+class MonitorGuards:
+    def __init__(self, stale_threshold: int = 5,
+                 degen_score_threshold: float = 0.50) -> None
+```
+
+### `check_url_allowed()`
+```python
+def check_url_allowed(self, url: str) -> tuple[bool, str]
+```
+Returns (allowed, reason). Blocks: localhost, 127.0.0.1, 192.168.*, 10.*, 172.16-31.*, file://.
+
+### `check_loop()`
+```python
+def check_loop(self, url: str, changed: bool) -> tuple[bool, str]
+```
+Returns (is_stale, suggestion). Tracks consecutive no-change checks.
+
+### `check_content_quality()`
+```python
+def check_content_quality(self, content: str) -> tuple[bool, str]
+```
+Returns (is_garbage, reason). Detects CAPTCHA pages, bot detection, empty content.
+
+### `reset_url()`
+```python
+def reset_url(self, url: str) -> None
+```
+Reset tracking state for a URL.
+
+## CLI
+
+```
+watchdeck add <URL> [-i/--interval HOURS]    # add URL to monitor (default 24h)
+watchdeck remove <URL>                       # stop monitoring
+watchdeck check [-u/--url URL ...] [-s]      # check for changes, -s for screenshots
+watchdeck history <URL> [-n/--count N]       # show snapshot history (default 20)
+watchdeck diff <URL> [--before ID --after ID] # show diff between snapshots
+watchdeck --version                          # show version
+```
+
+## Usage Examples
+
+### Basic monitoring
+```python
+from watchdeck import WatchDeck
+
+async def main():
+    deck = WatchDeck()
+    await deck.add("https://news.ycombinator.com", interval_hours=1)
+    await deck.add("https://example.com/pricing", interval_hours=24)
+    report = await deck.check()
+    for r in report.results:
+        if r.changed:
+            print(f"{r.url}: +{r.added_lines}/-{r.removed_lines} — {r.summary}")
+        if r.stale_warning:
+            print(f"{r.url}: {r.stale_warning}")
+    await deck.close()
+```
+
+### With screenshots
+```python
+deck = WatchDeck(enable_screenshots=True)
+report = await deck.check()
+for r in report.results:
+    if r.screenshot_path:
+        print(f"Screenshot saved: {r.screenshot_path}")
+```
+
+### CLI pipeline
+```bash
+watchdeck add https://docs.python.org/3/whatsnew/ -i 12
+watchdeck check --screenshots
+watchdeck history https://docs.python.org/3/whatsnew/ -n 5
+watchdeck diff https://docs.python.org/3/whatsnew/ --before 1 --after 3
+```

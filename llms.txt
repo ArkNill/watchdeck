@@ -1,0 +1,18 @@
+# watchdeck
+> Web monitoring pipeline — track page changes, capture visual diffs, guard against monitoring pitfalls
+- `pip install watchdeck`
+- Python >=3.11 | deps: diffgrab, markgrab, snapgrab, agent-action-policy, agent-loop-guard, llm-degen-guard
+- Integrates 6 QuartzUnit libraries into a single monitoring workflow
+- Safety guards: blocks private IPs, detects stale monitors, filters garbage content (CAPTCHA/bot pages)
+- Optional visual screenshot capture on change via snapgrab
+- Exports: `WatchDeck`, `CheckResult`, `MonitorReport`, `MonitorGuards`
+```python
+from watchdeck import WatchDeck
+deck = WatchDeck(enable_screenshots=True)
+await deck.add("https://example.com", interval_hours=12)
+report = await deck.check()
+print(report.changes_detected, report.stale_urls)
+```
+- CLI: `watchdeck add URL [-i HOURS]` | `watchdeck check [-s]` | `watchdeck history URL` | `watchdeck diff URL`
+- Storage: SQLite via diffgrab.DiffTracker (default `~/.watchdeck/`)
+- [Docs](https://github.com/QuartzUnit/watchdeck) | [PyPI](https://pypi.org/project/watchdeck/) | [Full API](llms-full.txt)
