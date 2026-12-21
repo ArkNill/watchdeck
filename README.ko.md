@@ -2,7 +2,7 @@
 
 [![Python](https://img.shields.io/badge/python-3.11+-blue)]()
 [![Tests](https://img.shields.io/badge/tests-28%20passed-brightgreen)]()
-[![License](https://img.shields.io/badge/license-MIT-green)]()
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 
 > [English](README.md)
 
@@ -170,4 +170,4 @@ flowchart TD
 
 ## 라이선스
 
-[MIT](LICENSE)
+[MITNC-1.0](LICENSE) (MIT + No Claude)

@@ -7,7 +7,8 @@ name = "watchdeck"
 version = "0.1.0"
 description = "Web monitoring pipeline — track page changes, capture visual diffs, and guard against monitoring pitfalls."
 readme = "README.md"
-license = "MIT"
+license = "LicenseRef-MITNC-1.0"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 authors = [{ name = "QuartzUnit" }]
 keywords = ["web-monitoring", "change-detection", "screenshot", "diff", "agent-safety"]

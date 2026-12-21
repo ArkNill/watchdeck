@@ -2,7 +2,7 @@
 
 [![Python](https://img.shields.io/badge/python-3.11+-blue)]()
 [![Tests](https://img.shields.io/badge/tests-28%20passed-brightgreen)]()
-[![License](https://img.shields.io/badge/license-MIT-green)]()
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 
 > [한국어 문서](README.ko.md) · [llms.txt](llms.txt)
 
@@ -225,7 +225,7 @@ See also: [newswatch](https://github.com/QuartzUnit/newswatch) — news monitori
 
 ## License
 
-[MIT](LICENSE)
+[MITNC-1.0](LICENSE) (MIT + No Claude)
 
 
 ---
